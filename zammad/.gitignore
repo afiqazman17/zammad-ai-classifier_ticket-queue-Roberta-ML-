@@ -1,0 +1,17 @@
+# --- Python/API Stuff ---
+__pycache__/
+*.pyc
+venv/
+.env
+.ipynb_checkpoints/
+
+# --- Docker & OS Stuff ---
+.DS_Store
+Thumbs.db
+*.log
+
+# --- Zammad/Data Stuff ---
+zammad-postgresql-data/
+zammad-elasticsearch-data/
+zammad-redis-data/
+zammad-storage/

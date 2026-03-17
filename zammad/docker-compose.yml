@@ -1,0 +1,112 @@
+services:
+  zammad-backup:
+    command: ["zammad-backup"]
+    depends_on:
+      - zammad-railsserver
+    environment:
+      - BACKUP_SLEEP=86400
+      - HOLD_DAYS=10
+      - REDIS_URL=redis://zammad-redis:6379  # ← ADD THIS
+    image: ghcr.io/zammad/zammad:7.0.0-0021
+    restart: unless-stopped
+    volumes:
+      - zammad-backup:/var/tmp/zammad
+      - zammad-storage:/opt/zammad/storage
+
+  zammad-elasticsearch:
+    image: elasticsearch:9.3.1
+    restart: unless-stopped
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    environment:
+      - discovery.type=single-node
+
+  zammad-init:
+    command: ["zammad-init"]
+    depends_on:
+      - zammad-postgresql
+      - zammad-redis  # ← ADD THIS
+    environment:
+      - POSTGRESQL_USER=zammad
+      - POSTGRESQL_PASS=zammad
+      - REDIS_URL=redis://zammad-redis:6379  # ← ADD THIS
+    image: ghcr.io/zammad/zammad:7.0.0-0021
+    restart: on-failure
+    volumes:
+      - zammad-storage:/opt/zammad/storage
+
+  zammad-memcached:
+    command: memcached -m 256M
+    image: memcached:1.6.41-alpine
+    restart: unless-stopped
+
+  zammad-nginx:
+    command: ["zammad-nginx"]
+    depends_on:
+      - zammad-railsserver
+    environment:
+      - REDIS_URL=redis://zammad-redis:6379  # ← ADD THIS
+    image: ghcr.io/zammad/zammad:7.0.0-0021
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    volumes:
+      - zammad-storage:/opt/zammad/storage
+
+  zammad-postgresql:
+    environment:
+      - POSTGRES_USER=zammad
+      - POSTGRES_PASSWORD=zammad
+    image: postgres:17.9-alpine
+    restart: unless-stopped
+    volumes:
+      - postgresql-data:/var/lib/postgresql/data
+
+  zammad-railsserver:
+    command: ["zammad-railsserver"]
+    depends_on:
+      - zammad-memcached
+      - zammad-postgresql
+      - zammad-redis  # ← ADD THIS
+    environment:
+      - REDIS_URL=redis://zammad-redis:6379  # ← ADD THIS
+    image: ghcr.io/zammad/zammad:7.0.0-0021
+    restart: unless-stopped
+    volumes:
+      - zammad-storage:/opt/zammad/storage
+
+  zammad-redis:
+    image: redis:8.6.1-alpine
+    restart: unless-stopped
+
+  zammad-scheduler:
+    command: ["zammad-scheduler"]
+    depends_on:
+      - zammad-memcached
+      - zammad-railsserver
+      - zammad-redis  # ← ADD THIS
+    environment:
+      - REDIS_URL=redis://zammad-redis:6379  # ← ADD THIS
+    image: ghcr.io/zammad/zammad:7.0.0-0021
+    restart: unless-stopped
+    volumes:
+      - zammad-storage:/opt/zammad/storage
+
+  zammad-websocket:
+    command: ["zammad-websocket"]
+    depends_on:
+      - zammad-memcached
+      - zammad-railsserver
+      - zammad-redis  # ← ADD THIS
+    environment:
+      - REDIS_URL=redis://zammad-redis:6379  # ← ADD THIS
+    image: ghcr.io/zammad/zammad:7.0.0-0021
+    restart: unless-stopped
+    volumes:
+      - zammad-storage:/opt/zammad/storage
+
+volumes:
+  elasticsearch-data:
+  postgresql-data:
+  zammad-backup:
+  zammad-storage:

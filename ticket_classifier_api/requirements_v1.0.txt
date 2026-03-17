@@ -1,0 +1,27 @@
+# Flask REST API Requirements - Version 1.0
+# Hybrid Approach: RoBERTa + Basic ML
+
+# API Framework
+flask==2.3.2
+flask-cors==4.0.0
+
+# ML Libraries - RoBERTa
+transformers==4.30.0
+torch==2.0.1
+
+# ML Libraries - Basic ML
+scikit-learn==1.5.2
+
+# Data handling
+pandas==2.0.3
+numpy==1.26.4
+
+# Model persistence
+joblib==1.3.1
+
+# Testing
+requests==2.31.0
+
+# Optional - Production
+gunicorn==21.2.0
+python-dotenv==1.0.0

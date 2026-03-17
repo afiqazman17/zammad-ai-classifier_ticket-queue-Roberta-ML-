@@ -1,0 +1,23 @@
+# AI Models (The 800MB monster)
+ticket_classifier_api/models/
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# Zammad Data (The GB monster)
+zammad/zammad-postgresql-data/
+zammad/zammad-elasticsearch-data/
+zammad/zammad-redis-data/
+zammad/zammad-storage/
+zammad/.env
+
+# Python junk
+__pycache__/
+*.pyc
+venv/
+.env
+
+# System junk
+.DS_Store
+Thumbs.db

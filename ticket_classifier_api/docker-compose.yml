@@ -1,0 +1,15 @@
+
+
+services:
+  # Service 1: Your Ticket Classifier API
+  api:
+    build: .
+    container_name: ticket-api
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./models:/app/models
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+
